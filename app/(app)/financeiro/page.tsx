@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { formatDateBR, getCurrentMonthSP, getTodaySP } from "@/lib/date-utils";
 
 type Empresa = { id: string; nome: string; cor_tema: string; meta_mensal: number };
 
@@ -28,7 +29,7 @@ export default function FinanceiroPage() {
 
   const [filtroOrigem, setFiltroOrigem] = useState("todas");
   const [filtroEmpresa, setFiltroEmpresa] = useState("todas");
-  const [filtroMes, setFiltroMes] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
+  const [filtroMes, setFiltroMes] = useState(getCurrentMonthSP()); // YYYY-MM em SP
 
   const [form, setForm] = useState({
     origem: "pessoal",
@@ -36,7 +37,7 @@ export default function FinanceiroPage() {
     tipo: "entrada",
     categoria: "Outros",
     valor: "", // 🔧 ALTERADO: era 0, agora string vazia
-    data: new Date().toISOString().slice(0, 10),
+    data: getTodaySP(),
     recorrente: false,
     observacao: "",
   });
@@ -62,7 +63,7 @@ export default function FinanceiroPage() {
       tipo: "entrada",
       categoria: "Outros",
       valor: "", // 🔧 ALTERADO
-      data: new Date().toISOString().slice(0, 10),
+      data: getTodaySP(),
       recorrente: false,
       observacao: "",
     });
@@ -352,7 +353,7 @@ export default function FinanceiroPage() {
                   {l.recorrente && <span className="text-xs ml-2 text-[var(--azul-neon)]">🔁 recorrente</span>}
                 </p>
                 <p className="text-xs text-[var(--texto-secundario)]">
-                  {new Date(l.data).toLocaleDateString("pt-BR")} {l.observacao && `· ${l.observacao}`}
+                  {formatDateBR(l.data)} {l.observacao && `· ${l.observacao}`}
                 </p>
               </div>
               <p className="font-bold" style={{ color: l.tipo === "entrada" ? "#22c55e" : "#ef4444" }}>
