@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { pedirPermissaoNotificacao } from "@/lib/webpush";
+import { formatDateTimeBR, formatTimeBR, diffFromNowSP } from "@/lib/date-utils";
 
 type Empresa = { id: string; nome: string; cor_tema: string };
 type Cliente = { id: string; nome: string; empresa_id: string };
@@ -65,19 +66,17 @@ export default function CalendarioPage() {
 
     function verificarAlarmesEventos() {
       if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-      const agora = new Date();
 
       eventos
         .filter((e) => e.status === "agendado")
         .forEach((e) => {
-          const dataEvento = new Date(e.data_hora);
-          const diffMin = (dataEvento.getTime() - agora.getTime()) / 60000;
+          const diffMin = diffFromNowSP(e.data_hora) / 60000;
 
           if (diffMin > 0 && diffMin <= 10) {
             const chave = `evento-notif-${e.id}`;
             if (!sessionStorage.getItem(chave)) {
               new Notification("📅 Evento se aproximando", {
-                body: `${e.titulo} às ${dataEvento.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`,
+                body: `${e.titulo} às ${formatTimeBR(e.data_hora)}`,
                 icon: "/favicon.ico",
               });
               sessionStorage.setItem(chave, "1");
@@ -160,7 +159,7 @@ export default function CalendarioPage() {
   }
 
   function contagemRegressiva(dataHora: string) {
-    const diff = new Date(dataHora).getTime() - new Date().getTime();
+    const diff = diffFromNowSP(dataHora);
     if (diff < 0) return "Encerrado";
     const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
     const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -174,10 +173,10 @@ export default function CalendarioPage() {
   }, [eventos, filtroStatus]);
 
   const proximosEventos = eventosFiltrados.filter(
-    (e) => e.status === "agendado" && new Date(e.data_hora) >= new Date()
+    (e) => e.status === "agendado" && diffFromNowSP(e.data_hora) >= 0
   );
   const eventosPassados = eventosFiltrados.filter(
-    (e) => e.status !== "agendado" || new Date(e.data_hora) < new Date()
+    (e) => e.status !== "agendado" || diffFromNowSP(e.data_hora) < 0
   );
 
   return (
@@ -286,7 +285,7 @@ export default function CalendarioPage() {
                   </div>
 
                   <p className="text-sm text-[var(--texto-secundario)]">
-                    🕒 {new Date(ev.data_hora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                    🕒 {formatDateTimeBR(ev.data_hora)}
                   </p>
                   {ev.empresa_id && <p className="text-sm text-[var(--texto-secundario)]">🏢 {nomeEmpresa(ev.empresa_id)}</p>}
                   {ev.cliente_id && <p className="text-sm text-[var(--texto-secundario)]">👤 {nomeCliente(ev.cliente_id)}</p>}
@@ -321,7 +320,7 @@ export default function CalendarioPage() {
                   <div className="flex-1">
                     <p className="font-medium">{TIPO_CONFIG[ev.tipo].icone} {ev.titulo}</p>
                     <p className="text-xs text-[var(--texto-secundario)]">
-                      {new Date(ev.data_hora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                      {formatDateTimeBR(ev.data_hora)}
                       {ev.empresa_id && ` · ${nomeEmpresa(ev.empresa_id)}`}
                     </p>
                   </div>
