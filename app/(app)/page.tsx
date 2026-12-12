@@ -11,6 +11,7 @@ import {
   getCurrentMonthSP,
   getDayOfWeekSP,
   getNowTimestampSP,
+  getTodaySP,
 } from "@/lib/date-utils";
 
 const diaSemanaMap = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
