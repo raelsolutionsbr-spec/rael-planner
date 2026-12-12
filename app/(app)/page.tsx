@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import DicasIA from "@/components/DicasIA";
+import {
+  formatDateBR,
+  formatDateLongBR,
+  formatDateTimeBR,
+  getCurrentMonthSP,
+  getDayOfWeekSP,
+  getNowTimestampSP,
+} from "@/lib/date-utils";
 
 const diaSemanaMap = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -15,9 +23,8 @@ export default function DashboardPage() {
   const [proximosEventos, setProximosEventos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const hoje = new Date();
-  const diaHoje = diaSemanaMap[hoje.getDay()];
-  const mesAtual = hoje.toISOString().slice(0, 7);
+  const diaHoje = getDayOfWeekSP();
+  const mesAtual = getCurrentMonthSP();
 
   async function carregarTudo() {
     setLoading(true);
@@ -26,7 +33,7 @@ export default function DashboardPage() {
       supabase.from("financeiro").select("*"),
       supabase.from("clientes").select("*"),
       supabase.from("tarefas").select("*").eq("dia_semana", diaHoje).order("horario_inicio"),
-      supabase.from("eventos").select("*").eq("status", "agendado").gte("data_hora", new Date().toISOString()).order("data_hora").limit(5),
+      supabase.from("eventos").select("*").eq("status", "agendado").gte("data_hora", getNowTimestampSP()).order("data_hora").limit(5),
     ]);
 
     setEmpresas(emp || []);
@@ -134,7 +141,7 @@ export default function DashboardPage() {
     <div>
       <h1 className="text-3xl font-bold mb-1">Dashboard</h1>
       <p className="text-[var(--texto-secundario)] mb-6">
-        Visão consolidada — {hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}
+        Visão consolidada — {formatDateLongBR(getTodaySP())}
       </p>
 
       {/* ALERTAS */}
@@ -232,7 +239,7 @@ export default function DashboardPage() {
                 <Link key={ev.id} href="/calendario" className="card-tech p-3 block hover:scale-[1.02] transition">
                   <p className="text-sm font-medium">{ev.titulo}</p>
                   <p className="text-xs text-[var(--texto-secundario)]">
-                    {new Date(ev.data_hora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                    {formatDateTimeBR(ev.data_hora)}
                   </p>
                 </Link>
               ))
